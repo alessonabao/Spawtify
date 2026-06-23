@@ -1,6 +1,12 @@
 # CS732 project - Team Expected Exceptions
 
-Team members:
+# Screenshots:
+
+<img width="525" height="494" alt="Screenshot 2026-05-09 at 12 02 09 AM" src="https://github.com/user-attachments/assets/e98c9739-2672-4ca2-b352-74e20bd251ab" />
+<img width="882" height="494" alt="Screenshot 2026-05-09 at 12 02 20 AM" src="https://github.com/user-attachments/assets/8dfd8571-2e41-4eff-b849-7be16ae6d26d" />
+<img width="291" height="494" alt="Screenshot 2026-05-09 at 12 02 36 AM" src="https://github.com/user-attachments/assets/920d7cc9-1e92-42c8-bee6-fefb28566a6b" />
+
+# Team members:
 
 - Chris Dai _(cdai874@aucklanduni.ac.nz)_
 - Suzi Ni _(sni026@aucklanduni.ac.nz)_
