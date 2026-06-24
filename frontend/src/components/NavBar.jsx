@@ -3,6 +3,22 @@ import useAuth from "../hooks/useAuth";
 import { useEffect, useState } from "react";
 import { GiTripleScratches } from "react-icons/gi";
 
+/**
+ * components/NavBar.jsx - Top navigation bar rendered on every page.
+ *
+ * What it does:
+ * - Calls checkAuth() on mount to determine if a user is logged in
+ * - Shows "Hello, {username}" and a Logout button for authenticated
+ *   users, or a Login button for guests
+ * - Logout removes the JWT token from localStorage and reloads the page
+ * - Renders a horizontal link bar on desktop and a collapsible
+ *   burger menu on mobile
+ *
+ * Connects to:
+ * - hooks/useAuth.js      → POST /api/users/checkAuth
+ * - pages/HomePage.jsx, AnimalPage.jsx, ProfilePage.jsx, Login.jsx
+ */
+
 export default function NavBar() {
   // hook to check if the user is authenticated
   const { checkAuth } = useAuth();

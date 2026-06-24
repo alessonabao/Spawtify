@@ -1,6 +1,48 @@
 import axios from "axios";
 import { useState } from "react";
 
+/**
+ * hooks/useAuth.js - Custom hook for all user authentication operations.
+ *
+ * Wraps all user-related API calls and manages loading and error state
+ * for each operation. The JWT token is stored in and read from
+ * localStorage so it persists across page refreshes.
+ *
+ * Exported functions:
+ * - login(credentials)        → POST /api/users/login
+ *                               Authenticates the user and stores the
+ *                               returned JWT token in localStorage.
+ *
+ * - signup(userData)          → POST /api/users/signup
+ *                               Registers a new user account.
+ *
+ * - checkAuth()               → POST /api/users/checkAuth
+ *                               Verifies the stored token is still valid
+ *                               and returns the current user's data.
+ *
+ * - resetPassword(credentials)→ POST /api/users/reset
+ *                               Resets the user's password by username.
+ *
+ * - userProfile()             → GET /api/users/profile
+ *                               Fetches the logged-in user's profile.
+ *                               Attaches the stored token as a Bearer header.
+ *
+ * - editUserProfile(userData) → POST /api/users/profile
+ *                               Updates the user's phone number and address.
+ *                               Attaches the stored token as a Bearer header.
+ *
+ * - editUserProfilePic(userData) → POST /api/users/updateProfilePic
+ *                               Updates the user's profile picture URL.
+ *                               Attaches the stored token as a Bearer header.
+ *
+ * Shared state note:
+ * - loading and error are local to each hook instance.
+ * - The JWT token is shared across the app via localStorage, not React state.
+ *
+ * Connects to:
+ * - backend routes/api-users.js → all the above endpoints
+ */
+
 export default function useAuth() {
   // State management for loading and error handling
   // 'loading' state tracks the loading status (e.g., during API calls)

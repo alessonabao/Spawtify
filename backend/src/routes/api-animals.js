@@ -1,13 +1,30 @@
 import express from "express";
 
 const router = express.Router();
-import { 
-  createAnimal, 
-  retrieveAnimals, 
-  retrieveAnimalById, 
-  updateAnimal, 
-  deleteAnimal 
+import {
+  createAnimal,
+  retrieveAnimals,
+  retrieveAnimalById,
+  updateAnimal,
+  deleteAnimal
 } from "../data/animals-dao.js";
+
+/**
+ * routes/api-animals.js - Route handler for all animal-related operations.
+ *
+ * Responsibilities:
+ * - GET    /          → Retrieve all animals
+ * - GET    /:id       → Retrieve a specific animal by its MongoDB ObjectId
+ * - POST   /          → Create a new animal record
+ * - PUT    /:id       → Update an existing animal by its MongoDB ObjectId
+ * - DELETE /:id       → Delete an animal by its MongoDB ObjectId
+ *
+ * All database logic is delegated to the DAO layer rather than
+ * being written directly in this file.
+ *
+ * Connects to:
+ * - data/animals-dao.js → all DB operations are handled there
+ */
 
 //All requests are made to the /api/animals
 
@@ -15,7 +32,7 @@ import {
 router.get("/", async (req, res) => {
   try {
     const animals = await retrieveAnimals();
-    return res.json(animals.length <= 0 ? {message: "There are no animals"} : animals);
+    return res.json(animals.length <= 0 ? { message: "There are no animals" } : animals);
   } catch (error) {
     return res.status(500).json({ message: "Error retrieving animals", error: error.message });
   }

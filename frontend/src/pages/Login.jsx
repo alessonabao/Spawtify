@@ -2,6 +2,31 @@ import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 
+/**
+ * pages/Login.jsx - Login page for existing users.
+ *
+ * What it does:
+ * - Renders a controlled form with username and password fields
+ * - On submit, calls login() from useAuth which sends the credentials
+ *   to the backend and stores the returned JWT token in localStorage
+ * - On successful login, navigates to the home page and reloads
+ *   the window so the navbar and auth-dependent UI refresh
+ * - Displays a green success message or a red error message
+ *   depending on the response from useAuth
+ * - Shows a loading state on the submit button while the request
+ *   is in progress
+ * - Provides a link to the reset password page for forgotten passwords
+ * - Provides a link to the signup page for new users
+ *
+ * Hooks used:
+ * - useAuth()     → provides login(), loading, and error state
+ *
+ * Connects to:
+ * - hooks/useAuth.js    → POST /api/users/login
+ * - pages/ResetPage.jsx → "Forgot password?" link
+ * - pages/SignUp.jsx    → "Join Us!" link
+ */
+
 export default function Login() {
   // Sets up authentication, navigation, and initializes user login credentials state
   const { login, loading, error } = useAuth();

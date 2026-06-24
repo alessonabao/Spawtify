@@ -1,3 +1,20 @@
+/**
+ * components/ConfirmModal.jsx - Confirmation dialog for spot verification.
+ *
+ * What it does:
+ * - Renders a centred overlay asking the user to confirm a sighting
+ * - Calls onConfirm or onCancel based on the user's choice
+ * - Returns null when show is false
+ *
+ * Props:
+ * - show, onConfirm, onCancel
+ *
+ * No hooks, no API calls. Pure presentational component.
+ *
+ * Connects to:
+ * - components/LeafletMap.jsx → opened when "Click to Confirm!" is clicked
+ */
+
 export default function ConfirmModal({ show, onConfirm, onCancel }) {
   if (!show) return null;
 

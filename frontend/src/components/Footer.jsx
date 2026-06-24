@@ -1,5 +1,16 @@
 import spawtifyIcon from "/spawtifyIcon.png";
 
+/**
+ * components/Footer.jsx - Footer rendered at the bottom of every page.
+ *
+ * What it does:
+ * - Displays the Spawtify logo, copyright notice, and social media
+ *   links to Facebook, Discord, and GitHub
+ * - Uses an SVG wave design at the top for visual styling
+ *
+ * No hooks, no API calls, no state. Pure presentational component.
+ */
+
 function Footer() {
   return (
     <footer class="bg-[#f38b86] relative text-white">

@@ -2,6 +2,20 @@ import express from "express";
 const router = express.Router();
 import { Spots } from "../data/DB_schemas.js";
 
+/**
+ * routes/api-spots.js - Route handler for animal sighting (spawt) operations.
+ *
+ * Responsibilities:
+ * - GET  /       → Retrieve all spots reported in the last 6 months
+ * - GET  /:id    → Retrieve a specific spot by its MongoDB ObjectId
+ * - PUT  /:id    → Confirm a spot (increments confirmed counter, updates timestamp
+ *                  and user_id; prevents a user from confirming their own spot)
+ * - POST /       → Create a new spot (sighting) record
+ *
+ * Connects to:
+ * - data/DB_schemas.js → Spots model (direct Mongoose queries, no DAO layer)
+ */
+
 const sixMonthsAgo = new Date();
 sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
 

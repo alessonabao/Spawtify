@@ -8,6 +8,47 @@ import { useEffect, useState } from "react";
 import NearbyAnimalCard from "../components/NearbyAnimalCard";
 import useAuth from "../hooks/useAuth";
 
+/**
+ * pages/HomePage.jsx - The main landing page and core feature of Spawtify.
+ *
+ * What it does:
+ * - Displays the interactive Leaflet map centred on Auckland with all
+ *   recent animal sightings (spots) as markers
+ * - Lets users drag and drop a species emoji onto the map to initiate
+ *   a new sighting, which navigates to SpotPage with the drop location
+ * - Shows a search bar to filter visible spots by species or breed
+ * - Displays a "Animals Nearby" section below the map showing spots
+ *   within 1km of the user's current GPS location
+ * - Fetches and displays the logged-in user's registered home address
+ *   as a house marker on the map
+ * - Renders the Creators section at the bottom of the page
+ *
+ * Hooks used:
+ * - useSpawtify()      → provides spots and animals data for the map
+ *                        and nearby animal calculations
+ * - useAuth()          → calls userProfile() to get the user's home
+ *                        address coordinates for the map marker
+ * - useUserLocation()  → gets the user's live GPS coordinates from
+ *                        the browser for the nearby animals feature
+ *
+ * Utils used:
+ * - getNearAnimals()   → filters spots to only those within 1km of
+ *                        the user's current location
+ *
+ * Components used:
+ * - LeafletMap         → renders the interactive map with markers
+ * - SearchBar          → filters the spots shown on the map
+ * - NearbyAnimalCard   → displays each nearby animal sighting below the map
+ * - Creators           → shows the team members section
+ *
+ * Connects to:
+ * - hooks/useSpawtify.js    → GET /api/spots, GET /api/animals
+ * - hooks/useAuth.js        → GET /api/users/profile
+ * - hooks/useUserLocation.js → browser Geolocation API
+ * - utils/homePageFx.js     → getNearAnimals()
+ * - pages/SpotPage.jsx      → drag-and-drop navigates here with spot data
+ */
+
 export default function HomePage() {
   const { spots, animals } = useSpawtify();
   const { userProfile } = useAuth();

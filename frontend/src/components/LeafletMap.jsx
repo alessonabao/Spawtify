@@ -14,6 +14,39 @@ import LoginModal from "../components/LoginModal";
 import useAuth from "../hooks/useAuth";
 import useSpawtify from "../hooks/useSpawtify";
 
+/**
+ * components/LeafletMap.jsx - The core interactive map component.
+ *
+ * What it does:
+ * - Renders a Leaflet map with clustered animal sighting markers,
+ *   each showing a species emoji icon and a PopUpWindow on click
+ * - Handles drag-and-drop via DragDropHandler; dropped markers show
+ *   an "Add Spot" popup that navigates to SpotPage
+ * - Confirms sightings via ConfirmModal; shows LoginModal if the
+ *   user is not authenticated
+ * - Optionally renders GPS position, home address, and selected
+ *   location markers depending on which props are passed in
+ * - Supports map click events for location selection when embedded
+ *   in EditAnimalPage and AnimalPage
+ *
+ * Props:
+ * - latitude, longitude    → map centre (required)
+ * - markers                → spot objects to render (optional)
+ * - userPosition           → [lat, lng] GPS marker (optional)
+ * - userAddress            → [lat, lng] house marker (optional)
+ * - onMapClick             → map click callback (optional)
+ * - selectedLocation       → { lat, lng } selected pin (optional)
+ *
+ * Connects to:
+ * - hooks/useAuth.js        → POST /api/users/checkAuth
+ * - hooks/useSpawtify.js    → PUT /api/spots/:id
+ * - utils/mapIcons.js       → emoji icons per species
+ * - utils/dragDropHandler.js → drag-and-drop events
+ * - components/PopUpWindow, ConfirmModal, DeleteModal,
+ *   MessageModal, LoginModal
+ * - pages/SpotPage.jsx      → "Add Spot" navigates here
+ */
+
 // Component that handles map click events
 function MapClickHandler({ onMapClick }) {
   useMapEvents({
@@ -141,8 +174,10 @@ export default function LeafletMap({
         {userPosition && <Marker position={userPosition} icon={icons.user}></Marker>}
 
         {/* If the user position is logged in and has a valid address, display it in the map */}
-        {userAddress && userAddress.length === 2 && <Marker position={userAddress} icon={icons.house}></Marker>}
-        
+        {userAddress && userAddress.length === 2 && (
+          <Marker position={userAddress} icon={icons.house}></Marker>
+        )}
+
         {selectedLocation && (
           <Marker position={[selectedLocation.lat, selectedLocation.lng]} icon={icons.paw} />
         )}

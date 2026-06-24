@@ -5,6 +5,40 @@ import { Link, useNavigate } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import LeafletMap from "../components/LeafletMap";
 
+/**
+ * pages/AnimalPage.jsx - Page for browsing and managing registered animals.
+ *
+ * What it does:
+ * - Fetches and displays all registered animals as a grid of cards,
+ *   each showing the animal's photo, species, breed, colour,
+ *   description, owner username, and roaming area
+ * - Provides a search bar to filter animals by any field
+ *   (name, species, breed, colour, description, or owner)
+ * - Shows an Edit button on each card only if the logged-in user
+ *   is the owner of that animal
+ * - Clicking "View on map" for a roaming area opens a map modal
+ *   showing the animal's registered location as a marker
+ * - Shows a "Register My Pet" button at the bottom for authenticated
+ *   users; redirects unauthenticated users to the login page
+ * - Maps owner IDs to usernames by cross-referencing the users list
+ *
+ * Hooks used:
+ * - useGet()    → fetches all animals from /api/animals
+ * - useGet()    → fetches all users from /api/users (for owner usernames)
+ * - useAuth()   → calls checkAuth() to determine if the user is logged
+ *                 in and get their user ID for ownership checks
+ *
+ * Components used:
+ * - SearchBar   → filters the animal list by keyword
+ * - LeafletMap  → renders inside a modal to show a roaming area location
+ *
+ * Connects to:
+ * - hooks/useGet.js        → GET /api/animals, GET /api/users
+ * - hooks/useAuth.js       → POST /api/users/checkAuth
+ * - pages/EditAnimalPage.jsx → Edit button links to /animals/:id/edit
+ *                              Register My Pet button links to /animals/new
+ */
+
 export default function AnimalPage() {
   const SPAWTIFY_API_URL = import.meta.env.VITE_SPAWTIFY_API_URL;
   const { data: animals, loading, error } = useGet(`${SPAWTIFY_API_URL}/api/animals`);

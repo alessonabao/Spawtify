@@ -2,6 +2,34 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 
+/**
+ * pages/SignUp.jsx - Registration page for new users.
+ *
+ * What it does:
+ * - Renders a registration form collecting username, email, password,
+ *   confirm password, NZ mobile number, street address, city,
+ *   and postcode
+ * - On submit, calls signup() from useAuth which sends the data to
+ *   the backend for validation and account creation
+ * - The backend validates the NZ phone number format, geocodes the
+ *   street address via OpenStreetMap, hashes the password, and saves
+ *   the new user to the database
+ * - On success, redirects the user to the login page
+ * - Displays a green success or red error alert based on the response
+ * - Shows a loading state on the submit button while the request
+ *   is in progress
+ * - Phone number field has a client-side pattern matching NZ mobile
+ *   format (02x-xxx-xxxx) as a first line of validation before
+ *   the backend applies its own checks
+ *
+ * Hooks used:
+ * - useAuth()     → provides signup(), loading, and error state
+ *
+ * Connects to:
+ * - hooks/useAuth.js  → POST /api/users/signup
+ * - pages/Login.jsx   → redirects here on successful registration
+ */
+
 export default function SignUp() {
   const navigate = useNavigate();
   const { signup, loading, error } = useAuth();

@@ -7,6 +7,50 @@ import useAuth from "../hooks/useAuth";
 import MessageModal from "../components/MessageModal";
 import LoginModal from "../components/LoginModal";
 
+/**
+ * pages/SpotPage.jsx - Form page for submitting a new animal sighting.
+ *
+ * What it does:
+ * - Receives the dropped location and species from HomePage via
+ *   React Router's location state (state.droppedSpot)
+ * - Checks if the user is logged in on mount; shows a login modal
+ *   if not authenticated
+ * - Calculates nearby registered animals within 1km of the dropped
+ *   pin and shows them in a dropdown so the user can link the sighting
+ *   to a known pet
+ * - If a known pet is selected, auto-fills species and breed fields
+ *   and locks them so they cannot be changed
+ * - Allows the user to upload a photo of the sighting, which is
+ *   uploaded to S3 before the spot is saved
+ * - On successful submission, shows a confirmation modal and
+ *   redirects back to the home page after 4 seconds
+ * - If no droppedSpot data is found, shows an error modal and
+ *   redirects home automatically
+ *
+ * Hooks used:
+ * - useSpawtify()      → provides animals list for nearby pet lookup
+ *                        and addSpot() to submit the new sighting
+ * - useAuth()          → calls checkAuth() to verify the user is
+ *                        logged in and get their user ID
+ * - useS3Uploader()    → uploads the sighting photo to S3 before
+ *                        saving the spot
+ *
+ * Utils used:
+ * - getNearPets()      → filters registered animals to those within
+ *                        1km of the dropped pin location
+ *
+ * Components used:
+ * - MessageModal       → shows success or error feedback after submit
+ * - LoginModal         → prompts unauthenticated users to log in
+ *
+ * Connects to:
+ * - hooks/useSpawtify.js   → GET /api/animals, POST /api/spots
+ * - hooks/useAuth.js       → POST /api/users/checkAuth
+ * - hooks/useS3Uploader.js → GET /api/s3, then PUT directly to S3
+ * - utils/homePageFx.js    → getNearPets()
+ * - pages/HomePage.jsx     → navigated to from drag-and-drop on the map
+ */
+
 export default function SpotPage() {
   const { state } = useLocation();
   const droppedSpot = state?.droppedSpot;
@@ -60,7 +104,7 @@ export default function SpotPage() {
         description: "",
         previewUrl: "",
         file: null,
-        animal_id: null,
+        animal_id: null
       });
     }
   }, [droppedSpot, currentUserId]);
@@ -74,9 +118,9 @@ export default function SpotPage() {
 
       // If an animal is selected, set the form data with its details
       if (selectedAnimal) {
-      const normalizedSpecies = selectedAnimal.species?.toLowerCase();
-      const isKnownSpecies = ["cat", "dog", "bird", "fish", "others"].includes(normalizedSpecies);
-     
+        const normalizedSpecies = selectedAnimal.species?.toLowerCase();
+        const isKnownSpecies = ["cat", "dog", "bird", "fish", "others"].includes(normalizedSpecies);
+
         setFormData((prev) => ({
           ...prev,
           specie: isKnownSpecies ? normalizedSpecies : "others",
@@ -84,13 +128,13 @@ export default function SpotPage() {
           description: "",
           previewUrl: "",
           file: null,
-          animal_id: selectedAnimal._id,
+          animal_id: selectedAnimal._id
         }));
 
         setIsSpeciesFrozen(true);
       }
 
-      if(value === "") {
+      if (value === "") {
         setSelectedNearbyPetId(null);
         setIsSpeciesFrozen(false);
       }
@@ -186,25 +230,25 @@ export default function SpotPage() {
           </div>
         )}
         <form onSubmit={handleSubmit} class="space-y-4">
-        {nearbyAnimals && nearbyAnimals.length > 0 &&
-          <div>
-            <label class="block mb-1 font-medium text-gray-700">Nearby Pets:</label>
-            <select
-              name="nearbyPets"
-              value={selectedNearbyPetId}
-              onChange={handleChange}
-              class="w-full border-2 border-gray-300 rounded p-2 focus:outline-none focus:ring-0 focus:border-[#ff9689]"
-            >
-              <option value="">Select from known pets</option>
-              {nearbyAnimals.map((animal) => (
-                <option key={animal._id} value={animal._id}>
-                  {animal.species} - {animal.breed ? animal.breed : "Not Specified"}
-                </option>
-              ))}
-            </select>
-          </div>
-          }
-          {selectedNearbyPetId &&
+          {nearbyAnimals && nearbyAnimals.length > 0 && (
+            <div>
+              <label class="block mb-1 font-medium text-gray-700">Nearby Pets:</label>
+              <select
+                name="nearbyPets"
+                value={selectedNearbyPetId}
+                onChange={handleChange}
+                class="w-full border-2 border-gray-300 rounded p-2 focus:outline-none focus:ring-0 focus:border-[#ff9689]"
+              >
+                <option value="">Select from known pets</option>
+                {nearbyAnimals.map((animal) => (
+                  <option key={animal._id} value={animal._id}>
+                    {animal.species} - {animal.breed ? animal.breed : "Not Specified"}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+          {selectedNearbyPetId && (
             <div className="mt-4 flex items-center gap-4 bg-gray-50 p-3 rounded shadow">
               <img
                 src={nearbyAnimals.find((a) => a._id === selectedNearbyPetId)?.photo || null}
@@ -213,14 +257,14 @@ export default function SpotPage() {
               />
               <div>
                 <p className="font-semibold text-gray-800">
-                  {nearbyAnimals.find((a) => a._id === selectedNearbyPetId)?.name}  
+                  {nearbyAnimals.find((a) => a._id === selectedNearbyPetId)?.name}
                 </p>
                 <p className="font-sm text-gray-600">
                   {nearbyAnimals.find((a) => a._id === selectedNearbyPetId)?.description}
                 </p>
               </div>
             </div>
-          }
+          )}
           <div>
             <label class="block mb-1 font-medium text-gray-700">Species:</label>
             <select
@@ -244,7 +288,9 @@ export default function SpotPage() {
               disabled={isSpeciesFrozen}
               type="text"
               name="breed"
-              placeholder={isSpeciesFrozen ? formData.breed : "What kind of lovely creature is this? 💗✨"}
+              placeholder={
+                isSpeciesFrozen ? formData.breed : "What kind of lovely creature is this? 💗✨"
+              }
               value={formData.breed}
               onChange={handleChange}
               class="w-full border-2 border-gray-300 rounded p-2 focus:outline-none focus:ring-0 focus:border-[#ff9689]"

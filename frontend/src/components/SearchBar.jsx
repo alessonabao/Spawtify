@@ -1,5 +1,21 @@
 import { useState } from "react";
 
+/**
+ * components/SearchBar.jsx - Reusable search input component.
+ *
+ * What it does:
+ * - Renders a controlled text input with search and clear buttons
+ * - Calls onSearch(query) on submit and onSearch("") on clear
+ * - Filtering logic lives in the parent page, not here
+ *
+ * Props:
+ * - onSearch(query) → callback the parent provides to handle filtering
+ *
+ * Used by:
+ * - pages/HomePage.jsx   → filters spots by species or breed
+ * - pages/AnimalPage.jsx → filters animals by any field
+ */
+
 export default function SearchBar({ onSearch }) {
   // State hook to manage the query string in the component
   const [query, setQuery] = useState("");

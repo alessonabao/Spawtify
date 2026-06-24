@@ -1,6 +1,20 @@
 // Import the creators data
 import { creators } from "../utils/creators.js";
 
+/**
+ * components/Creators.jsx - Team members section on the home page.
+ *
+ * What it does:
+ * - Renders a grid of team member cards with profile picture, name,
+ *   and links to each member's GitHub and LinkedIn profiles
+ *
+ * No hooks, no API calls, no state. Pure presentational component.
+ *
+ * Connects to:
+ * - utils/creators.js  → static team member data
+ * - pages/HomePage.jsx → rendered at the bottom of the page
+ */
+
 export default function Creators() {
   return (
     <div className="py-32 bg-white">

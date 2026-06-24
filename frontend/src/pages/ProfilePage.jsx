@@ -4,6 +4,33 @@ import useS3Uploader from "../hooks/useS3Uploader";
 import spawtifyIcon from "/spawtifyIcon.png";
 import { useNavigate } from "react-router-dom";
 
+/**
+ * pages/ProfilePage.jsx - Profile management page for the logged-in user.
+ *
+ * What it does:
+ * - Fetches and displays the currently logged-in user's profile data
+ *   (username, email, phone number, address, profile picture)
+ * - Allows the user to update their phone number and address,
+ *   which re-geocodes the new address via the backend before saving
+ * - Allows the user to upload a new profile picture, which is first
+ *   uploaded to S3 and then the resulting URL is saved to the database
+ * - Redirects unauthenticated users to the login page
+ *
+ * Hooks used:
+ * - useAuth()        → provides userProfile(), editUserProfile(),
+ *                      editUserProfilePic(), and checkAuth() for
+ *                      fetching and updating user data
+ * - useS3Uploader()  → uploads the new profile picture to S3
+ *                      before saving the URL to the database
+ *
+ * Connects to:
+ * - hooks/useAuth.js        → GET /api/users/profile
+ *                             POST /api/users/profile
+ *                             POST /api/users/updateProfilePic
+ *                             POST /api/users/checkAuth
+ * - hooks/useS3Uploader.js  → GET /api/s3, then PUT directly to S3
+ */
+
 export default function ProfilePage() {
   const { userProfile, error, editUserProfile, editUserProfilePic } = useAuth();
 

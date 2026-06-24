@@ -1,5 +1,23 @@
-export default function PopUpWindow({ marker, onConfirm }) {
+/**
+ * components/PopUpWindow.jsx - Popup content inside each map marker.
+ *
+ * What it does:
+ * - Displays spot details: photo, species, breed, description,
+ *   last spotted time, and confirmation count
+ * - Renders a "Click to Confirm!" button that calls onConfirm,
+ *   which is handled by LeafletMap
+ *
+ * Props:
+ * - marker    → spot object with species, breed, time, confirmed, pic
+ * - onConfirm → callback wired to handleConfirm() in LeafletMap
+ *
+ * No hooks, no API calls. Pure presentational component.
+ *
+ * Connects to:
+ * - components/LeafletMap.jsx → rendered inside each marker's Popup
+ */
 
+export default function PopUpWindow({ marker, onConfirm }) {
   return (
     <div className="text-sm space-y-1 max-w-xs">
       {marker.pic && (
@@ -33,9 +51,12 @@ export default function PopUpWindow({ marker, onConfirm }) {
         )}
       </p>
 
-      <button 
+      <button
         className="cursor-pointer bg-[#ff9689] text-white rounded-lg px-1 py-1 hover:bg-[#EC8E7F] transition duration-200 hover:scale-105 ease-in-out"
-        onClick={onConfirm}>Click to Confirm!</button>
+        onClick={onConfirm}
+      >
+        Click to Confirm!
+      </button>
     </div>
   );
 }

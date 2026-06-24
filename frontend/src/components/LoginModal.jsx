@@ -1,5 +1,21 @@
 import { useNavigate } from "react-router-dom";
 
+/**
+ * components/LoginModal.jsx - Login prompt for unauthenticated actions.
+ *
+ * What it does:
+ * - Renders a centred overlay telling the user to log in
+ * - "Navigate to Login" button redirects to the login page
+ * - Returns null when show is false
+ *
+ * Props:
+ * - show, onClose
+ *
+ * Connects to:
+ * - components/LeafletMap.jsx → shown when a guest tries to confirm a spot
+ * - pages/SpotPage.jsx        → shown when a guest lands on the spot form
+ */
+
 export default function LoginModal({ show, onClose }) {
   const navigate = useNavigate();
 

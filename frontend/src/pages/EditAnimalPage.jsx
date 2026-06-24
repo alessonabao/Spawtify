@@ -1,10 +1,50 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { useGet } from '../hooks/useGet';
-import { useApi } from '../hooks/useApi';
-import useAuth from '../hooks/useAuth';
-import LeafletMap from '../components/LeafletMap';
+import React, { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { useGet } from "../hooks/useGet";
+import { useApi } from "../hooks/useApi";
+import useAuth from "../hooks/useAuth";
+import LeafletMap from "../components/LeafletMap";
 import useS3Uploader from "../hooks/useS3Uploader";
+
+/**
+ * pages/EditAnimalPage.jsx - Form page for adding or editing a registered animal.
+ *
+ * What it does:
+ * - Serves two modes depending on whether an :id param is present
+ *   in the URL:
+ *   - Edit mode (/animals/:id/edit) → pre-fills the form with the
+ *     existing animal's data and submits a PUT request to update it
+ *   - Add mode (/animals/new) → shows an empty form and submits a
+ *     POST request to create a new animal
+ * - Redirects unauthenticated users to the login page on mount
+ * - Redirects users to /animals if they try to edit an animal
+ *   they do not own
+ * - Lets the user pick a roaming area by clicking directly on
+ *   the embedded Leaflet map, which sets the GeoJSON coordinates
+ * - Allows uploading a photo of the animal, which is uploaded to
+ *   S3 before the form is submitted
+ * - Shows a success message on save and redirects to /animals
+ *   after 2 seconds
+ *
+ * Hooks used:
+ * - useGet()         → fetches the existing animal data by ID (edit mode only)
+ * - useGet()         → fetches all areas to show as markers on the map
+ * - useApi()         → provides post() and put() for form submission
+ * - useAuth()        → calls checkAuth() to verify login and get the
+ *                      current user's ID for the owner field
+ * - useS3Uploader()  → uploads the animal photo to S3 before saving
+ *
+ * Components used:
+ * - LeafletMap       → embedded in the form so the user can click to
+ *                      select the animal's roaming area coordinates
+ *
+ * Connects to:
+ * - hooks/useGet.js        → GET /api/animals/:id, GET /api/areas
+ * - hooks/useApi.js        → POST /api/animals, PUT /api/animals/:id
+ * - hooks/useAuth.js       → POST /api/users/checkAuth
+ * - hooks/useS3Uploader.js → GET /api/s3, then PUT directly to S3
+ * - pages/AnimalPage.jsx   → redirects here on cancel or after save
+ */
 
 export default function EditAnimalPage() {
   const { id } = useParams();
@@ -15,11 +55,13 @@ export default function EditAnimalPage() {
   const [selectedLocation, setSelectedLocation] = useState(null);
   const SPAWTIFY_API_URL = import.meta.env.VITE_SPAWTIFY_API_URL;
   const { uploadToS3 } = useS3Uploader();
-  
-  const { data: animal, loading: fetchLoading, error: fetchError } = useGet(
-    isEditMode ? `/animals/${id}` : null
-  );
-  
+
+  const {
+    data: animal,
+    loading: fetchLoading,
+    error: fetchError
+  } = useGet(isEditMode ? `/animals/${id}` : null);
+
   const { data: areas } = useGet(`${SPAWTIFY_API_URL}/api/areas`);
   const { post, put, loading: submitLoading, error: submitError } = useApi();
 
@@ -36,7 +78,7 @@ export default function EditAnimalPage() {
   });
 
   const [previewUrl, setPreviewUrl] = useState(null);
-  
+
   const [formErrors, setFormErrors] = useState({});
   const [successMessage, setSuccessMessage] = useState("");
 
@@ -109,8 +151,8 @@ export default function EditAnimalPage() {
 
   const handleMapClick = (lat, lng) => {
     setSelectedLocation({ lat, lng });
-    const coordinate = { type: 'Point', coordinates: [lng, lat] };
-    setFormData(prev => ({
+    const coordinate = { type: "Point", coordinates: [lng, lat] };
+    setFormData((prev) => ({
       ...prev,
       roaming_area: coordinate
     }));
@@ -134,14 +176,14 @@ export default function EditAnimalPage() {
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-      setPreviewUrl(URL.createObjectURL(file))
-      setFormData(prev => ({
+      setPreviewUrl(URL.createObjectURL(file));
+      setFormData((prev) => ({
         ...prev,
         photo: file
       }));
-    };
-  }
-  
+    }
+  };
+
   const validateForm = () => {
     const errors = {};
     if (!formData.colour.trim()) errors.colour = "Colour is required";
@@ -151,47 +193,46 @@ export default function EditAnimalPage() {
   };
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  if (!validateForm()) return;
+    if (!validateForm()) return;
 
-  try {
-    // 1. Upload to S3 if needed
-    let photoUrl = formData.photo;
-    if (formData.photo && typeof formData.photo !== 'string') {
-      photoUrl = await uploadToS3(formData.photo);
+    try {
+      // 1. Upload to S3 if needed
+      let photoUrl = formData.photo;
+      if (formData.photo && typeof formData.photo !== "string") {
+        photoUrl = await uploadToS3(formData.photo);
+      }
+
+      // 2. Construct clean object for backend
+      const submissionData = {
+        name: formData.name,
+        species: formData.species,
+        breed: formData.breed,
+        colour: formData.colour,
+        description: formData.description,
+        roaming_area: formData.roaming_area,
+        photo: photoUrl,
+        owner: currentUserId
+      };
+
+      console.log("Submitting JSON:", submissionData);
+
+      // 3. POST or PUT
+      if (isEditMode) {
+        await put(`/animals/${id}`, submissionData); // no headers needed
+        setSuccessMessage("Animal updated successfully!");
+      } else {
+        await post("/animals", submissionData); // no headers needed
+        setSuccessMessage("Animal added successfully!");
+      }
+
+      setTimeout(() => navigate("/animals"), 2000);
+    } catch (error) {
+      console.error("Error submitting form:", error);
     }
+  };
 
-    // 2. Construct clean object for backend
-    const submissionData = {
-      name: formData.name,
-      species: formData.species,
-      breed: formData.breed,
-      colour: formData.colour,
-      description: formData.description,
-      roaming_area: formData.roaming_area,
-      photo: photoUrl,
-      owner: currentUserId,
-    };
-
-    console.log("Submitting JSON:", submissionData);
-
-    // 3. POST or PUT
-    if (isEditMode) {
-      await put(`/animals/${id}`, submissionData); // no headers needed
-      setSuccessMessage('Animal updated successfully!');
-    } else {
-      await post('/animals', submissionData); // no headers needed
-      setSuccessMessage('Animal added successfully!');
-    }
-
-    setTimeout(() => navigate('/animals'), 2000);
-  } catch (error) {
-    console.error('Error submitting form:', error);
-  }
-};
-
-  
   const handleCancel = () => {
     navigate("/animals");
   };
@@ -218,7 +259,7 @@ export default function EditAnimalPage() {
   return (
     <div className="min-h-screen bg-gray-50 py-10 px-4 flex flex-col items-center">
       <h1 className="text-xl font-bold mb-8 text-[#ff9689]">
-        {isEditMode ? 'Edit Animal' : 'Add New Animal'}
+        {isEditMode ? "Edit Animal" : "Add New Animal"}
       </h1>
 
       {successMessage && (
@@ -292,7 +333,7 @@ export default function EditAnimalPage() {
               value={formData.colour}
               onChange={handleChange}
               className={`mt-1 block w-full h-10 pl-3 rounded-md shadow-sm focus:border-[#ff9689] focus:ring-[#ff9689] ${
-                formErrors.colour ? 'border-red-500' : 'border-gray-300'
+                formErrors.colour ? "border-red-500" : "border-gray-300"
               }`}
             />
             {formErrors.colour && <p className="mt-1 text-sm text-red-600">{formErrors.colour}</p>}
@@ -338,10 +379,15 @@ export default function EditAnimalPage() {
 
           <div>
             <div class="w-full rounded-md bg-gradient-to-r from-pink-500 via-red-500 to-yellow-500 p-1">
-            <div class="flex h-full w-full items-center justify-center bg-white back">
-              <label for="photo" class="cursor-pointer rounded-lg text-sm px-5 py-2.5 text-cente text-[#ff9689]">Upload a photo of your cutie!</label>
+              <div class="flex h-full w-full items-center justify-center bg-white back">
+                <label
+                  for="photo"
+                  class="cursor-pointer rounded-lg text-sm px-5 py-2.5 text-cente text-[#ff9689]"
+                >
+                  Upload a photo of your cutie!
+                </label>
+              </div>
             </div>
-          </div>
             <input
               type="file"
               id="photo"
@@ -362,7 +408,7 @@ export default function EditAnimalPage() {
             )}
             {animal?.photo && (
               <div className="mt-2">
-                <img 
+                <img
                   src={animal.photo}
                   alt="Current photo"
                   className="w-32 h-32 object-cover rounded-lg"

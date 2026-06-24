@@ -4,6 +4,31 @@ import { Animals } from "./DB_schemas.js";
 import mongoose from "mongoose";
 
 /**
+ * data/animals-dao.js - Data Access Object (DAO) for the Animals collection.
+ *
+ * Provides a dedicated layer for all Animals database operations,
+ * keeping query logic out of the route handlers.
+ *
+ * Exported functions:
+ * - createAnimal(animalData)           → Insert a new animal document
+ * - retrieveAnimals()                  → Fetch all animals
+ * - retrieveAnimalById(id)             → Fetch a single animal by ObjectId
+ * - retrieveAnimalsByOwner(ownerId)    → Fetch all animals belonging to an owner
+ * - retrieveAnimalsByColour(colour)    → Fetch animals matching a colour (case-insensitive)
+ * - retrieveAnimalsByBreed(breed)      → Fetch animals matching a breed (case-insensitive)
+ * - retrieveAnimalsBySpecies(species)  → Fetch animals matching a species (case-insensitive)
+ * - updateAnimal(id, updateData)       → Update an animal by ObjectId
+ * - deleteAnimal(id)                   → Delete an animal by ObjectId
+ *
+ * Note: retrieveAnimalsByOwner, ByColour, ByBreed, and BySpecies are defined
+ * here but not currently wired up to any route in api-animals.js.
+ *
+ * Connects to:
+ * - data/DB_schemas.js    → Animals model
+ * - routes/api-animals.js → consumes the exported functions above
+ */
+
+/**
  * Create a new animal in the database
  * @param {Object} animalData - The animal data to create
  * @returns {Promise<Object>} - The created animal
@@ -31,7 +56,6 @@ export async function createAnimal(animalData) {
     }
 
     // Convert roaming_area to ObjectId if it's a string
-
     const newAnimal = new Animals(animalData);
     await newAnimal.save();
     return newAnimal;

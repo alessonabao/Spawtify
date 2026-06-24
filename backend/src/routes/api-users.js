@@ -10,10 +10,31 @@ import jwt from "jsonwebtoken";
 import bcrypt, { hash } from "bcrypt";
 import { verify_token } from "../middleware/verify_token.js";
 
+/**
+ * routes/api-users.js - Route handler for all user-related operations.
+ *
+ * Responsibilities:
+ * - POST /signup             → Validates NZ phone number and street address (via OpenStreetMap
+ *                                Nominatim geocoding), hashes password with bcrypt, saves new user
+ * - POST /login              → Authenticates user, returns a signed JWT token
+ * - POST /checkAuth          → Verifies JWT token and returns the current user's data
+ * - POST /reset              → Resets a user's password by username (no email verification)
+ * - GET  /profile            → Returns the logged-in user's profile (protected)
+ * - POST /profile            → Updates phone number and address with re-geocoding (protected)
+ * - POST /updateProfilePic   → Updates the user's profile picture URL (protected)
+ * - GET  /                   → Returns all users (no auth guard)
+ *
+ * Connects to:
+ * - data/DB_schemas.js         → UserInfo model
+ * - middleware/verify_token.js → protects profile and updateProfilePic routes
+ * - bcrypt                     → password hashing and comparison
+ * - jsonwebtoken               → JWT creation (login) and verification (via middleware)
+ * - axios                      → calls OpenStreetMap Nominatim API for address geocoding
+ */
 
 const router = express.Router();
 router.use(express.json());
-router.use(express.urlencoded({extended:false}));
+router.use(express.urlencoded({ extended: false }));
 
 //Signup
 router.post("/signup", async (req, res) => {
@@ -52,21 +73,20 @@ router.post("/signup", async (req, res) => {
 
   //Address verification and geocoding service function
   async function validateAndGeocodeAddress(fullAddress) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 5000);
-  try {
-    const response = await axios.get(
-      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(fullAddress)}&addressdetails=1`,
-      {
-        signal: controller.signal
-      }
-      
-    );
-    
-    const validResult = response.data.find(result => {
-      const hasStreet = result.address?.road || result.address?.footway;
-      const hasHouseNumber = result.address?.house_number;
-      const hasCity = result.address?.city || result.address?.town;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
+    try {
+      const response = await axios.get(
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(fullAddress)}&addressdetails=1`,
+        {
+          signal: controller.signal
+        }
+      );
+
+      const validResult = response.data.find((result) => {
+        const hasStreet = result.address?.road || result.address?.footway;
+        const hasHouseNumber = result.address?.house_number;
+        const hasCity = result.address?.city || result.address?.town;
 
         return (
           (result.type === "house" ||

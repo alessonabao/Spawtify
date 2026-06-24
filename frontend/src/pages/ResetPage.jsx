@@ -1,6 +1,31 @@
 import { useState } from "react";
 import useAuth from "../hooks/useAuth";
 
+/**
+ * pages/ResetPage.jsx - Password reset page.
+ *
+ * What it does:
+ * - Renders a form with username, new password, and confirm
+ *   new password fields
+ * - Validates that the new password and confirm password match
+ *   before sending the request; shows a frontend error if not
+ * - On submit, calls resetPassword() from useAuth which sends
+ *   the username and new password to the backend
+ * - Displays the backend response as a green success or red
+ *   error message depending on the outcome
+ *
+ * Note: There is no email verification or identity check beyond
+ * the username. Anyone who knows a username can reset that
+ * account's password.
+ *
+ * Hooks used:
+ * - useAuth()     → provides resetPassword() and error state
+ *
+ * Connects to:
+ * - hooks/useAuth.js  → POST /api/users/reset
+ * - pages/Login.jsx   → linked from the "Forgot password?" link there
+ */
+
 export default function ResetPage() {
   const [errorMessage, setErrorMessage] = useState("");
   let { resetPassword, error } = useAuth();

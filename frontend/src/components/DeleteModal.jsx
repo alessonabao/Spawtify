@@ -1,3 +1,21 @@
+/**
+ * components/DeleteModal.jsx - Confirmation dialog for clearing a dropped marker.
+ *
+ * What it does:
+ * - Renders a centred overlay with a custom message asking the user
+ *   to confirm or cancel a delete action
+ * - Calls onConfirm or onCancel based on the user's choice
+ * - Returns null when show is false
+ *
+ * Props:
+ * - show, message, onConfirm, onCancel
+ *
+ * No hooks, no API calls. Pure presentational component.
+ *
+ * Connects to:
+ * - components/LeafletMap.jsx → opened when "Oops... Clear Spot" is clicked
+ */
+
 export default function DeleteModal({ show, message, onConfirm, onCancel }) {
   if (!show) return null;
 
